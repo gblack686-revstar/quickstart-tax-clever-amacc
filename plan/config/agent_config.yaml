@@ -1,0 +1,132 @@
+# TaxClever Transaction Categorization Agent Configuration
+agent:
+  name: taxclever-categorization-agent
+  version: 1.0.0
+  description: AI agent for automated transaction categorization with self-learning capabilities
+
+  # Model Configuration
+  model:
+    provider: bedrock
+    model_id: anthropic.claude-haiku-4.5-v1:0  # Cost-effective, fast inference
+    region: us-east-1  # TaxClever AWS region
+
+    # Model Parameters
+    parameters:
+      temperature: 0.3  # Lower temperature for consistent categorization
+      max_tokens: 2048
+      top_p: 0.9
+      top_k: 250
+
+    # Fallback Models (if needed)
+    fallback_models:
+      - anthropic.claude-sonnet-3.5-v2:0  # More capable fallback
+      - anthropic.claude-opus-4.5-v1:0    # Ultimate fallback (higher cost)
+
+  # Runtime Configuration
+  runtime:
+    timeout_seconds: 30  # Maximum execution time
+    max_retries: 3
+    retry_backoff_ms: 1000
+
+  # Memory Configuration
+  memory:
+    short_term:
+      enabled: true
+      provider: dynamodb
+      table_name: taxclever-agent-sessions
+      ttl_hours: 24
+
+    long_term:
+      enabled: true
+      provider: s3
+      bucket_name: taxclever-agent-artifacts
+      prefix: agent-memory/
+
+  # Guardrails
+  guardrails:
+    enabled: true
+    soc2_compliance: true
+    pii_detection: true
+    prompt_injection_prevention: true
+
+    filters:
+      - type: input_validation
+        enabled: true
+      - type: output_validation
+        enabled: true
+      - type: content_safety
+        enabled: true
+
+  # Logging
+  logging:
+    level: INFO
+    log_prompts: true
+    log_responses: true
+    log_tool_calls: true
+
+    destinations:
+      - cloudwatch
+      - s3  # Long-term archival
+
+  # Monitoring
+  monitoring:
+    cloudwatch_metrics: true
+    xray_tracing: true
+    custom_metrics:
+      - categorization_accuracy
+      - processing_time
+      - tool_call_latency
+      - cost_per_request
+
+# Tools Configuration
+tools:
+  - name: fetch_client_categories
+    type: http_api
+    description: Fetch available categories for a specific client
+    endpoint: ${TAXCLEVER_API_BASE_URL}/api/categories/{clientId}
+    method: GET
+    timeout_ms: 5000
+    retry_enabled: true
+
+  - name: fetch_corrections
+    type: http_api
+    description: Fetch user corrections to learn from past mistakes
+    endpoint: ${TAXCLEVER_API_BASE_URL}/api/corrections/{clientId}
+    method: GET
+    timeout_ms: 5000
+    retry_enabled: true
+
+  - name: log_new_category
+    type: http_api
+    description: Log a newly created category
+    endpoint: ${TAXCLEVER_API_BASE_URL}/api/categories/{clientId}
+    method: POST
+    timeout_ms: 3000
+    retry_enabled: true
+
+# Prompt Configuration
+prompts:
+  system_prompt_version: v1.0
+  categorization_prompt: prompts/categorization_prompt.md
+  learning_prompt: prompts/learning_prompt.md
+  category_creation_prompt: prompts/category_creation_prompt.md
+
+  versioning:
+    enabled: true
+    storage: s3
+    bucket: taxclever-prompt-versions
+
+# Evaluation Configuration
+evaluation:
+  enabled: true
+  test_dataset_path: evaluations/test_transactions.json
+  benchmarks_path: evaluations/benchmarks/
+  report_output_path: evaluations/reports/
+
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - processing_time
+    - cost_per_transaction

@@ -1,0 +1,390 @@
+# TaxClever API Contract Specifications
+# These APIs must be implemented by TaxClever
+
+version: 1.0.0
+base_url: ${TAXCLEVER_API_BASE_URL}
+
+authentication:
+  type: none  # APIs are internal, no authentication required
+  note: APIs should validate clientId for data isolation
+
+apis:
+  # Tool 1: Fetch Client Categories
+  fetch_categories:
+    endpoint: /api/categories/{clientId}
+    method: GET
+    description: Retrieve all available transaction categories for a specific client
+
+    path_parameters:
+      clientId:
+        type: string
+        required: true
+        description: Unique identifier for the client
+        example: "client_12345"
+
+    query_parameters:
+      include_archived:
+        type: boolean
+        required: false
+        default: false
+        description: Include archived/inactive categories
+
+    response:
+      status_code: 200
+      content_type: application/json
+      schema:
+        type: object
+        properties:
+          clientId:
+            type: string
+            description: Client identifier
+          categories:
+            type: array
+            description: List of available categories
+            items:
+              type: object
+              properties:
+                categoryId:
+                  type: string
+                  description: Unique category identifier
+                  example: "cat_001"
+                name:
+                  type: string
+                  description: Category name
+                  example: "Office Supplies"
+                description:
+                  type: string
+                  description: Category description
+                  example: "Items used for office operations"
+                keywords:
+                  type: array
+                  items:
+                    type: string
+                  description: Keywords associated with this category
+                  example: ["paper", "pens", "supplies"]
+                parentCategoryId:
+                  type: string
+                  nullable: true
+                  description: Parent category for hierarchical categorization
+                active:
+                  type: boolean
+                  description: Whether category is currently active
+                createdAt:
+                  type: string
+                  format: date-time
+                updatedAt:
+                  type: string
+                  format: date-time
+          metadata:
+            type: object
+            properties:
+              totalCount:
+                type: integer
+              activeCount:
+                type: integer
+
+    error_responses:
+      404:
+        description: Client not found
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: "Client not found"
+            clientId:
+              type: string
+
+      500:
+        description: Internal server error
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: "Internal server error"
+
+    example_request: |
+      GET /api/categories/client_12345?include_archived=false
+
+    example_response: |
+      {
+        "clientId": "client_12345",
+        "categories": [
+          {
+            "categoryId": "cat_001",
+            "name": "Office Supplies",
+            "description": "Items used for office operations",
+            "keywords": ["paper", "pens", "supplies", "stationery"],
+            "parentCategoryId": null,
+            "active": true,
+            "createdAt": "2024-01-15T10:30:00Z",
+            "updatedAt": "2024-01-15T10:30:00Z"
+          },
+          {
+            "categoryId": "cat_002",
+            "name": "Travel Expenses",
+            "description": "Business travel related expenses",
+            "keywords": ["flight", "hotel", "taxi", "uber", "airbnb"],
+            "parentCategoryId": null,
+            "active": true,
+            "createdAt": "2024-01-15T10:35:00Z",
+            "updatedAt": "2024-01-15T10:35:00Z"
+          }
+        ],
+        "metadata": {
+          "totalCount": 2,
+          "activeCount": 2
+        }
+      }
+
+  # Tool 2: Fetch Corrections
+  fetch_corrections:
+    endpoint: /api/corrections/{clientId}
+    method: GET
+    description: Retrieve user corrections to learn from past categorization mistakes
+
+    path_parameters:
+      clientId:
+        type: string
+        required: true
+        description: Unique identifier for the client
+
+    query_parameters:
+      limit:
+        type: integer
+        required: false
+        default: 100
+        description: Maximum number of corrections to return
+
+      start_date:
+        type: string
+        format: date
+        required: false
+        description: Filter corrections from this date onwards
+        example: "2024-01-01"
+
+      end_date:
+        type: string
+        format: date
+        required: false
+        description: Filter corrections up to this date
+        example: "2024-12-31"
+
+    response:
+      status_code: 200
+      content_type: application/json
+      schema:
+        type: object
+        properties:
+          clientId:
+            type: string
+          corrections:
+            type: array
+            description: List of user corrections
+            items:
+              type: object
+              properties:
+                correctionId:
+                  type: string
+                  description: Unique correction identifier
+                transactionId:
+                  type: string
+                  description: Transaction that was corrected
+                transactionDescription:
+                  type: string
+                  description: Original transaction description
+                  example: "AMZN MKTP US*AB1234567"
+                amount:
+                  type: number
+                  format: decimal
+                  description: Transaction amount
+                  example: 45.99
+                originalCategory:
+                  type: object
+                  description: AI-suggested category
+                  properties:
+                    categoryId:
+                      type: string
+                    name:
+                      type: string
+                correctedCategory:
+                  type: object
+                  description: User-corrected category
+                  properties:
+                    categoryId:
+                      type: string
+                    name:
+                      type: string
+                userId:
+                  type: string
+                  description: User who made the correction
+                correctedAt:
+                  type: string
+                  format: date-time
+                reason:
+                  type: string
+                  nullable: true
+                  description: Optional reason for correction
+          metadata:
+            type: object
+            properties:
+              totalCount:
+                type: integer
+              page:
+                type: integer
+              pageSize:
+                type: integer
+
+    example_response: |
+      {
+        "clientId": "client_12345",
+        "corrections": [
+          {
+            "correctionId": "corr_001",
+            "transactionId": "txn_98765",
+            "transactionDescription": "AMZN MKTP US*AB1234567",
+            "amount": 45.99,
+            "originalCategory": {
+              "categoryId": "cat_010",
+              "name": "Shopping"
+            },
+            "correctedCategory": {
+              "categoryId": "cat_001",
+              "name": "Office Supplies"
+            },
+            "userId": "user_456",
+            "correctedAt": "2024-11-15T14:22:00Z",
+            "reason": "This was for office printer paper"
+          }
+        ],
+        "metadata": {
+          "totalCount": 1,
+          "page": 1,
+          "pageSize": 100
+        }
+      }
+
+  # Tool 3: Log New Category
+  log_category:
+    endpoint: /api/categories/{clientId}
+    method: POST
+    description: Log a newly created category suggested by the AI agent
+
+    path_parameters:
+      clientId:
+        type: string
+        required: true
+        description: Unique identifier for the client
+
+    request_body:
+      content_type: application/json
+      schema:
+        type: object
+        required: [name, description]
+        properties:
+          name:
+            type: string
+            description: Category name
+            example: "Cloud Services"
+          description:
+            type: string
+            description: Category description
+            example: "Cloud computing and SaaS subscriptions"
+          keywords:
+            type: array
+            items:
+              type: string
+            description: Keywords for this category
+            example: ["AWS", "Azure", "GCP", "cloud", "SaaS"]
+          parentCategoryId:
+            type: string
+            nullable: true
+            description: Parent category if hierarchical
+          suggestedBy:
+            type: string
+            description: Source of suggestion
+            default: "ai_agent"
+          confidence:
+            type: number
+            format: decimal
+            description: AI confidence in this category suggestion
+            example: 0.85
+
+    response:
+      status_code: 201
+      content_type: application/json
+      schema:
+        type: object
+        properties:
+          categoryId:
+            type: string
+            description: Newly created category ID
+          name:
+            type: string
+          status:
+            type: string
+            enum: [pending_approval, approved, rejected]
+            description: Category approval status
+          createdAt:
+            type: string
+            format: date-time
+
+    example_request: |
+      POST /api/categories/client_12345
+      Content-Type: application/json
+
+      {
+        "name": "Cloud Services",
+        "description": "Cloud computing and SaaS subscriptions",
+        "keywords": ["AWS", "Azure", "GCP", "cloud", "SaaS"],
+        "parentCategoryId": null,
+        "suggestedBy": "ai_agent",
+        "confidence": 0.85
+      }
+
+    example_response: |
+      {
+        "categoryId": "cat_new_001",
+        "name": "Cloud Services",
+        "status": "pending_approval",
+        "createdAt": "2024-12-11T15:45:00Z"
+      }
+
+# Performance Requirements
+performance:
+  max_response_time_ms: 5000
+  max_payload_size_mb: 10
+  rate_limits:
+    requests_per_minute: 1000
+    burst_capacity: 100
+
+  retry_policy:
+    max_retries: 3
+    initial_backoff_ms: 500
+    max_backoff_ms: 5000
+    backoff_multiplier: 2
+
+# Error Handling
+error_handling:
+  standard_error_format:
+    type: object
+    properties:
+      error:
+        type: string
+        description: Error message
+      code:
+        type: string
+        description: Error code
+      timestamp:
+        type: string
+        format: date-time
+      requestId:
+        type: string
+        description: Request ID for tracking
+
+# Versioning
+versioning:
+  scheme: uri  # e.g., /api/v1/categories/{clientId}
+  current_version: v1
+  deprecated_versions: []

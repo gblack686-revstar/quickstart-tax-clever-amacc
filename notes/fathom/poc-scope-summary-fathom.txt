@@ -1,0 +1,24 @@
+PROJECT OVERVIEW / EXECUTIVE SUMMARY
+TaxClever seeks to modernize its financial accounting platform by integrating AI/ML capabilities for automated transaction categorization, intelligent document extraction, and knowledge-based reasoning.
+TaxClever seeks to implement an AI-powered transaction categorization and self-improvement agent for its financial accounting platform.
+The goal of this POC is to automate categorization of bank transactions into pre-defined categories already existing in the system and allow the agent to learn over time from corrections and new category additions.
+OCR and document extraction are handled by external processes, and this POC will consume:
+A list of transactions (already extracted and stored in the system/DB)
+A list of categories (pre-defined in the system/DB)
+RevStar Consulting will focus entirely on building a Bedrock-powered agentic flow that categorizes transactions, incorporates new categories dynamically, and improves accuracy through user feedback.
+2. KEY OBJECTIVES
+Automated Transaction Categorization – Classify existing bank transactions into pre-defined categories.
+Dynamic Category Expansion – Allow the agent to handle new categories added by users and improve classification over time.
+Self-Learning / Continuous Improvement – Use user corrections to improve accuracy per user and across the system.
+API-Driven Integration – Provide endpoints for receiving transaction lists, returning categorized results, and logging corrections.
+POC-Only Scope – Focus on categorization and self-improvement; no UI or OCR development included.
+3. PRIMARY PAIN POINTS
+Manual categorization of financial transactions is error-prone and time-consuming.
+Knowledge-based reasoning across tax cases is inefficient, with no centralized, searchable knowledge base.
+Need for AI to adapt per-user while maintaining scalability across multiple users and data sources.
+Desire to avoid DevOps/UI overhead, focusing resources solely on AI/ML development.
+4. PROJECT SUCCESS CRITERIA
+Transactions categorized into existing system categories with ≥95% accuracy.
+New categories can be added by users and incorporated into the AI model dynamically.
+Corrections feed back into the model to improve future categorization.
+API endpoints fully operational to receive transactions and return categorized results.

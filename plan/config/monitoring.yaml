@@ -1,0 +1,266 @@
+# TaxClever POC Monitoring Configuration
+
+cloudwatch:
+  log_groups:
+    orchestrator_lambda:
+      name: /aws/lambda/taxclever-orchestrator
+      retention_days: 30
+
+    agentcore_runtime:
+      name: /aws/bedrock-agentcore/runtimes/taxclever-agent
+      retention_days: 30
+
+    api_access:
+      name: /aws/taxclever/api-access
+      retention_days: 90  # SOC 2 compliance
+
+  # Metrics
+  metrics:
+    namespace: TaxClever/POC
+
+    custom_metrics:
+      - name: CategorizationAccuracy
+        unit: Percent
+        dimensions:
+          - ClientId
+          - CategoryId
+
+      - name: ProcessingDuration
+        unit: Milliseconds
+        dimensions:
+          - ClientId
+          - FunctionName
+
+      - name: ToolCallLatency
+        unit: Milliseconds
+        dimensions:
+          - ToolName
+          - ClientId
+
+      - name: CostPerRequest
+        unit: None
+        dimensions:
+          - ClientId
+          - ModelId
+
+      - name: CorrectionRate
+        unit: Percent
+        description: Percentage of categorizations corrected by users
+        dimensions:
+          - ClientId
+          - CategoryId
+
+  # Alarms
+  alarms:
+    high_error_rate:
+      description: Alert when error rate exceeds threshold
+      metric_name: Errors
+      namespace: AWS/Lambda
+      statistic: Sum
+      period: 60
+      evaluation_periods: 2
+      threshold: 10
+      comparison_operator: GreaterThanThreshold
+      alarm_actions:
+        - ${SNS_TOPIC_ARN}
+
+    high_latency:
+      description: Alert when processing time exceeds 5 seconds
+      metric_name: Duration
+      namespace: AWS/Lambda
+      statistic: Average
+      period: 60
+      evaluation_periods: 3
+      threshold: 5000
+      comparison_operator: GreaterThanThreshold
+      alarm_actions:
+        - ${SNS_TOPIC_ARN}
+
+    throttled_requests:
+      description: Alert when requests are being throttled
+      metric_name: Throttles
+      namespace: AWS/Lambda
+      statistic: Sum
+      period: 60
+      evaluation_periods: 1
+      threshold: 5
+      comparison_operator: GreaterThanThreshold
+      alarm_actions:
+        - ${SNS_TOPIC_ARN}
+
+    low_categorization_accuracy:
+      description: Alert when categorization accuracy drops
+      metric_name: CategorizationAccuracy
+      namespace: TaxClever/POC
+      statistic: Average
+      period: 300
+      evaluation_periods: 2
+      threshold: 80
+      comparison_operator: LessThanThreshold
+      alarm_actions:
+        - ${SNS_TOPIC_ARN}
+
+# X-Ray Tracing
+xray:
+  enabled: true
+  sampling_rate: 0.1  # 10% of requests in production
+
+  segments:
+    - name: orchestrator-lambda
+      annotations:
+        - clientId
+        - transactionId
+
+    - name: agentcore-runtime
+      annotations:
+        - agentName
+        - modelId
+
+    - name: tool-calls
+      annotations:
+        - toolName
+        - endpoint
+
+  service_map:
+    enabled: true
+
+# CloudTrail
+cloudtrail:
+  enabled: true
+  trail_name: taxclever-poc-trail
+
+  event_selectors:
+    - read_write_type: All
+      include_management_events: true
+
+      data_resources:
+        - type: AWS::Lambda::Function
+          values:
+            - arn:aws:lambda:${AWS_REGION}:${AWS_ACCOUNT_ID}:function/taxclever-*
+
+        - type: AWS::DynamoDB::Table
+          values:
+            - arn:aws:dynamodb:${AWS_REGION}:${AWS_ACCOUNT_ID}:table/taxclever-*
+
+        - type: AWS::S3::Object
+          values:
+            - arn:aws:s3:::taxclever-*/
+
+  s3_bucket: taxclever-cloudtrail-logs
+  log_retention_days: 365  # SOC 2 requirement
+
+# Dashboards
+dashboards:
+  operational_dashboard:
+    name: TaxClever-POC-Operations
+    widgets:
+      - type: metric
+        title: Request Volume
+        metrics:
+          - namespace: AWS/Lambda
+            metric_name: Invocations
+            stat: Sum
+
+      - type: metric
+        title: Error Rate
+        metrics:
+          - namespace: AWS/Lambda
+            metric_name: Errors
+            stat: Sum
+
+      - type: metric
+        title: Processing Duration
+        metrics:
+          - namespace: TaxClever/POC
+            metric_name: ProcessingDuration
+            stat: Average
+
+      - type: metric
+        title: Categorization Accuracy
+        metrics:
+          - namespace: TaxClever/POC
+            metric_name: CategorizationAccuracy
+            stat: Average
+
+      - type: log_insights
+        title: Recent Errors
+        query: |
+          fields @timestamp, @message
+          | filter level = "ERROR"
+          | sort @timestamp desc
+          | limit 20
+
+  business_metrics_dashboard:
+    name: TaxClever-POC-Business-Metrics
+    widgets:
+      - type: metric
+        title: Transactions Categorized
+        metrics:
+          - namespace: TaxClever/POC
+            metric_name: TransactionsCategorized
+            stat: Sum
+
+      - type: metric
+        title: Correction Rate
+        metrics:
+          - namespace: TaxClever/POC
+            metric_name: CorrectionRate
+            stat: Average
+
+      - type: metric
+        title: Cost per Transaction
+        metrics:
+          - namespace: TaxClever/POC
+            metric_name: CostPerRequest
+            stat: Average
+
+# Performance Testing
+performance:
+  load_testing:
+    enabled: true
+    target_rps: 100  # Requests per second
+    duration_minutes: 30
+    ramp_up_minutes: 5
+
+    scenarios:
+      - name: single_transaction
+        weight: 70
+        description: Single transaction categorization
+
+      - name: new_category_creation
+        weight: 20
+        description: Transaction requiring new category
+
+      - name: error_scenarios
+        weight: 10
+        description: Various error conditions
+
+  benchmarks:
+    p50_latency_ms: 500
+    p95_latency_ms: 2000
+    p99_latency_ms: 5000
+    success_rate_percent: 99.5
+    cost_per_1000_requests_usd: 0.50
+
+# Compliance Monitoring (SOC 2)
+compliance:
+  soc2:
+    audit_logging:
+      enabled: true
+      log_all_api_calls: true
+      log_data_access: true
+      retention_days: 365
+
+    encryption:
+      at_rest: true
+      in_transit: true
+      key_rotation: true
+
+    access_control:
+      principle: least_privilege
+      review_frequency_days: 90
+
+    monitoring:
+      failed_auth_attempts: true
+      unauthorized_access: true
+      data_modifications: true

@@ -1,0 +1,358 @@
+Tax Clever/AWS/RevStar Proposal Review - December 11
+VIEW RECORDING - 52 mins (No highlights): https://fathom.video/share/ck3fhEgoQMdufjExKZovTpViYzQXm3x2
+
+---
+
+0:00 - David Mumford
+  that companies spend to be there. I can't imagine it's worth it other than just like the name recognition to like to be there you know like there's I saw one company had this big booth that a whole ton of people there and they had cars driving around Vegas they had like six cars all wrapped in their logo and stuff like the amount of money they put into just like their presence there was wild but yeah it was good.  it's like five days like the full week and there's um like five different hotel kind of conference um areas different hotels and conference areas so there's like too many things to go you can't possibly try and go see everything um all running events and workshops and and all that kind of stuff and then um yeah just like networking events and all that kind of stuff at night so yeah it was uh it's fun.  So it's a cool event. True.
+
+1:02 - Jamil Shamy (TaxClever)
+  I wasn't able to go, actually, this year or last year, but what I did, maybe just before we get into the meeting, so I drive to work sometimes, so I have the Cloud app, and so I was like, okay, I chat with it.  It's like, go, for the last week, I did it for Microsoft Ignite and I was like, I don't have time to go and then figure out what they did.  Like, go research, just go do, like, the deep thinking research, give me a report, narrate it to me. So my car rides, actually, if somebody with me, they are so boring because they are telling you what AWS reinvented.  But it's actually informative, like, it's your agent that does that, but it's interesting, the approach that they're taking with the agents, by the way.  Yeah, it is.
+
+1:46 - David Mumford
+  They seem to be doubling down on being kind of like the service layer rather than the kind of really advanced, specific models.  So, yeah, they're kind of taking a different approach and partnering with Google. Google and OpenAI and all these companies rather than, like, maybe directly competing with them.  So, yeah.
+
+2:08 - Jamil Shamy (TaxClever)
+  Yeah, they have the infrastructure. Yeah, yeah, exactly. Cool. All right. So maybe if we could get started, also, I have my colleague Fayez with me today, and Jesse will be joining us for the meeting as well.  Excellent. Nice to meet you.
+
+2:24 - David Mumford
+  All right. Thank you, David. Thank you. We will tie it in here. So, yeah, pretty brief presentation for you today, but we'll walk through a few things, and I'll send all this over after the call.  I'll take a quick kind of recap of what we talked about during scoping for kind of the scope of the proof of concept here.  We'll take a look at what that plan looks like, so how the implementation process looks with us. Greg will walk through an architecture diagram of the proposed solution, and we'll take a look at how.  The funding applies to this POC and the kind of delivery process, so how our two teams will work together, and then we'll wrap up with next steps and any questions.  But yeah, is there anything else you're wanting to cover on the call today, or does that all sound good?
+
+3:15 - Jamil Shamy (TaxClever)
+  No, sounds good. Looking forward, I definitely like to the details. Awesome.
+
+3:21 - David Mumford
+  All right, so basically the proof of concept here is targeting some core goals, which are outlined here. So we want to automate the transaction categorization process, so accurately classifying the bank transactions into categories.  And then we also want to allow for dynamic categorization, so we've got existing categories, but we also want to be able to add and update categories into this categorization process, and then do some self-learning and continuous improvement based on.  The categories that we're adding into the process. And then, of course, building out the kind of integration, the API connection, so you can take this POC and bring it into your system.  So double-clicking on this, basically, the process behind these POC engagements is we'll come in and do the service implementation, so all the setup work of the AWS services, setting up the models, kind of all the kind of wiring up of everything for you.  But we'll work alongside you during this process. So understanding that your team is going to be doing the final kind of integration into your system, we'll be working kind of hand-in-hand throughout the course of the project.  And I'll kind of outline what that looks like on a subsequent slide. We'll kind of go through the delivery process.  But the goal here is to basically come and do the hands-on keyboard work, but bring you along for the...  Ride so you understand the services, why we're using them, how they work. So at the end of this, the POC is something you can deploy and maintain.  And key features here, basically what we just went over. So the automated classification of transactions using existing categories, and then the self-learning engine that adapts to new categories, and then the integration piece here for what we build into your system.  But I'll pause there. Any questions, or does that all sound like what we talked about during the scoping cycle?  Yep, sounds good.
+
+5:37 - Jamil Shamy (TaxClever)
+  Excellent.
+
+5:40 - David Mumford
+  All right, so before we dive into the architecture, we will be presenting an AWS Native Approach here, of course, through this funding program.  I do want to highlight our AI and data team. So we have a dedicated team of engineers that are working on these POC projects.  So it kind of means two things. One, they bring a lot of... of... of... of... Hands-on data and AI experience because they're working on kind of rapidly prototyping these engagements with customers, but also kind of bringing that delivery capacity to you and able to bring these POCs to life quickly because of the kind of timeframe that we're turning these around.  So not just kind of advisory skills and capacity, but also delivery capacity as we bring these engagements to life.  And then when we architect these POC engagements in these projects, bringing a DevOps-first approach. So making sure everything is scalable, secure, compliant, kind of following the AWS best practices, and then deployable to production at the end of the POC is kind of the primary goal here.  Cool.
+
+6:51 - Jamil Shamy (TaxClever)
+  Just, you mentioned one thing, David, regarding compliance. I didn't mention it, maybe during our earlier discussion, but there's a couple of of  We compliance specifically, SOC 2, you know, like in Canada. So this is, because we're only at AWS, like most of it is there, but I would like maybe at least maybe to discuss it, like during the architecture and implementation as well.  Yeah, we'll have an authentication layer.
+
+7:17 - David Mumford
+  Everything will be getting deployed to your account. So the models are isolated. But yeah, we can talk through that a little bit more here as we get to the architecture side.
+
+7:28 - Jamil Shamy (TaxClever)
+  Perfect.
+
+7:29 - David Mumford
+  So the kind of technical deliverables here. So the Lambda functions associated with the ingestion process of the transactions, Amazon S3 and RDS for storage of transaction and categorization data.  We'll using AgentCore for the kind of AI model configuration and categorization process, and then API gateway. So be kind of the outcomes here, the accurate automated categorization.  of the transactions, so predefined new categories. We'll also be documenting the POC and kind of the services used throughout the course of the project that gets delivered to you at the end of the engagement as well.  And then ideally, we're building a kind of scalable POC that you want to then build upon, and there's subsequent funding programs that you and I can talk about to kind of build this up further if we want to.
+
+8:26 - Jamil Shamy (TaxClever)
+  Definitely, yeah.
+
+8:29 - David Mumford
+  From the timeline side, we're looking at five weeks. Now, SOW cost is $23,000. POC funding, which I've already applied for, will cover the full cost of this engagement, so your net investment is $0.  Just want to highlight here, this is like the, this program covers our work to do the implementation. The services themselves will get deployed to your account, so that's kind of the flip side of this, right?  We're building this for you on AWS's AWS's We're AWS's dime. We're These services get deployed to your account, and so there is cost associated with those if you take them and deploy that out to production right after this.  Yep, definitely.
+
+9:12 - Jamil Shamy (TaxClever)
+  All right.
+
+9:13 - David Mumford
+  So with that said, Greg, I'll pass it over to you. Sure.
+
+9:19 - Greg Black (RevStar Consulting)
+  So here's the diagram, and this is high level. I know you're quite technical, Jamil, so we can maybe dive into the details afterwards.  So we're going to use Cognito and API Gateway. We'll have all users have a username and ID in Cognito, so that's for authentication, and we'll obviously use CloudWatch and CloudTrail to monitor, trace the agent decisions, and potentially X-ray as well.  So we'll use a Lambda orchestrator to interact with the customers. And we'll have, that'll just, that'll be the gateway to the agents.  We'll use DynamoDB to log all of those prompts and user interactions and conversation session history. So once we get into bedrock here, I'll probably suggest using Claude Haiku 4.5 since it's quick.  We'll have our guardrails, any, you just mentioned, SOC 2 compliance, any other compliance requirements, and then prompt versioning. And then up top, we have evaluation reports.  That's an output, but we'll also be using S3 object storage for the input and input for the agent. And, yeah, so we have only internal tools right now.  So, So, So, yeah. yeah. So, So, Um, um, um, um, So maybe now would be a good time to talk about the different types of tools that you'd want.  I'm imagining we would need one for logging a new category to the database. We would also need to process each, if you haven't already, isolated user documents.  You probably have done that, but we would need to link that up to the agent and make sure to isolate those conversations.  So I think we need to do a little more talking on the specific tools. Again, most of that's done and the full implementation plan is built out once we've agreed upon after this meeting.  So I know you're quite technical and may want details. I on the implementation plan, but I haven't done the full implementation plan just yet, but from a high level, this is what we will be delivering, and we can get a little bit more into the tools if you want to discuss them now.
+
+12:16 - Jamil Shamy (TaxClever)
+  Definitely. So just for me, just to get this in my head, so will you give more, I would say, summary or like more details about the, like those services, more how they're going to interact with, or would you like us to dive into them right now?  Because I have several questions. How, like what's the, like what's the perspective from your side?
+
+12:43 - Greg Black (RevStar Consulting)
+  Can you repeat that?
+
+12:45 - Jamil Shamy (TaxClever)
+  Will you be giving more details? You mentioned that you didn't nail out all the details yet, so will you be giving more details that I can comment on later on?  Or would you like us to go through the details right now? Let's actually choose each component, dive into it.  Yeah, we can go through the details.
+
+13:00 - Greg Black (RevStar Consulting)
+  Okay, okay, perfect.
+
+13:02 - Jamil Shamy (TaxClever)
+  So let's start maybe from the left-hand side, if you don't mind. So currently, like what we have discussed last time, is that it's going to be through an API.  I mentioned like we don't want like an AI layer right now. And so Greg, do you still hear me?  Yeah. Okay, cool. So you mentioned that there's, so there's an API layer, so there's no UI, which is perfect.  So the way that we're going to talk to the system, interact with the system, is going to be through the REST API.  Now, one thing about the actual Cognito and API gateway. So when you mentioned that, do you mean that, like what kind of authentication you're thinking about?  Is it only to get the user in, or are you thinking about authorization as well? Because if you're thinking authorization, we already have a mechanism.  So I would like to see how can we, maybe not redo things, but maybe just leverage it here. So what's the main purpose of Cognito specifically here?  Okay, so if you...
+
+14:00 - Greg Black (RevStar Consulting)
+  have your own authentication system, then we can plug into that. It sounds like we can maybe just use an API key for testing and then make sure we have those, what, parameters, essential parameters like user ID and whatever else you need in the payload for the testing, the REST API.
+
+14:27 - Jamil Shamy (TaxClever)
+  I'll tell you the way that, like, the easiest way I think about it right now is that on your side, you don't need to worry about Cognito.  You don't even need to care about the API gateway, by the way. Because at the end of the day, like, what I'm going to actually implement is that it's going to be a Lambda, and I'm going to hook it up to my already existing API layer.  So I'm not worried too much about the API gateway. don't even need to worry about it. From the actual, from the actual, let's say, Lambda, let's say, you need, let's say we agree on, let's  a certain, let's say, event, so, you know, like with the Lambda, you have the HTTP event, like, so we will agree that this Lambda will get an HTTP event from somewhere, and in that HTTP event, let's say, I would say that you will get, for example, a JWT token that has already been authenticated, verified, right, and then, inside the JWT token, you don't need to do any verification, you don't need to do any signing, sorry, any signature verification, just take the payload username, ID, et cetera, and, and say that, okay, this is the user doing the call.  Would that make sense to you? Yes, that makes sense. Okay, because that will simplify things, because we already have our own API layer and authentication.  Okay, definitely we can do that. Perfect. So, I would say the only contract is just we accept a, like, just the Lambda to accept an HTTP request, and I'm assuming, sort of, HTTP request event.  It's up to you, how do you want to actually organize that layer, for example. Okay. And for that one, just curiosity, let's say, are you thinking about which language you're going to use?  Because I have certain, I would say, recommendations there, unless you have something that is more comfortable for your team.
+
+16:18 - Greg Black (RevStar Consulting)
+  Preferably Python. We use Python and then TypeScript for CDK. But what were you thinking?
+
+16:26 - Jamil Shamy (TaxClever)
+  Yeah, both are TypeScript for the AWS CDK. That's definitely a no-brainer. For the Lambda, let's call it the API Lambda, because it's going to do the API and the orchestration.  If your team is more comfortable with Python, definitely go for it. But I would prefer if you use the AWS Power Tools.  I'm not sure maybe if your team is familiar with it. It's official by AWS. It's going to make your life easy.  Or event-send link, logging. I like it. Oh, yeah. I'll send you the links after. It's just straightforward. It's going to...  Like save you a lot of time. But if it's my preference, maybe I would go for something else. But if you're team comfortable with Python, definitely let's do AWS Powerstool.  They're going to even use it for other projects as well. I guarantee it if they are not, it makes life easy.  And even that or the straighter Lambda, if you tell me you need extra Lambdas like another Lambda doing things, just I don't mind.  But as long as the entry point is one Lambda accepting those events, I'm totally fine with it.
+
+17:28 - Greg Black (RevStar Consulting)
+  Right. Okay. That makes sense. Yeah. Depending on who the delivery engineer is, it'll most likely be Python, but hopefully we can explore that.  Yeah. Yeah.
+
+17:39 - Jamil Shamy (TaxClever)
+  Even if somebody, I'm very flexible from Python TypeScript, or if you want to tell me Java, for example, I know like it's a rare commodity these days.  If you tell me Java, like somebody, know, I'm totally fine with it as well. Okay. Okay. So we have Lambda and then I have like prompt logging.  I I'm assuming. That's just like, when you say prompt, that's like, the request, I'm coming in, we're logging, just the logging framework, I'm assuming, correct?  Yeah.
+
+18:07 - Greg Black (RevStar Consulting)
+  Okay, cool.
+
+18:08 - Jamil Shamy (TaxClever)
+  So for that, just we, for now, let's just use CloudWatch, just typical CloudWatch, nothing too fancy about if that makes things easier.  And I think from that layer, it should be fine. Do you anticipate more than one Lambda just out of curiosity, or just one Lambda that is actually having a lot of detailed business logic in it?  What's your thoughts there?
+
+18:36 - Greg Black (RevStar Consulting)
+  Probably envisioning more Lambdas for the tool calls, to orchestrate those tool calls, right? Yeah, so we haven't really gotten there yet, but in terms of the invocation layer, just one simple Lambda, probably.  Okay, sure.
+
+18:55 - Jamil Shamy (TaxClever)
+  Yeah, as, whenever, like, you get more details, you want to, like, maybe you want to get more details. I'll be more than happy just to go through it, just to agree on it as well, at least from an authentication perspective between them.  So I think this is good that, so we reached the orchestrator Lambda, and now we're entering the bedrock area.  that one, everything within the Amazon bedrock aging code runtime, do you know, does it have CDK construct? Like, is it something that you go and then actually need to manually through the AWS actually just console, actually manipulate, and do?  Or can you actually automate that using CDK? Like, are they up to date with their CDK construct or not really?  Yeah, they are. Okay, amazing. So in this case, let's maybe dive into it a bit. So let's actually go with the models.  So you've mentioned there's the Cloud, Sonnet, Amazon Nova, and Coher. What's the reason having those three? Is it because we're trying to evaluate them, or is it each one is for a single purpose?
+
+20:07 - Greg Black (RevStar Consulting)
+  That's just to show the options, and I usually lean towards Claude. The Nova models are essentially trained on Claude.  And then, yeah, if we have embeddings, sometimes we throw those in there as well, but I don't think we have those at the moment.  And so I would do Claude Haiku for a cheap, quick inference, and then I don't think you need Sonnet or Opus for this use case.  Okay.
+
+20:40 - Jamil Shamy (TaxClever)
+  Okay. And that's... Sorry, go ahead.
+
+20:43 - Greg Black (RevStar Consulting)
+  But we can test that if... We will create some tests and run some tests, and if we do need Opus, we'll upgrade.  I see.
+
+20:53 - Jamil Shamy (TaxClever)
+  Will there be any embeddings created? I don't think so, correct? Or will there be? Um, no.
+
+21:00 - Greg Black (RevStar Consulting)
+  I don't think we need embeddings. Yeah, because we're not really doing any vector search. I don't think you're dealing with that much data for each customer.  And we're going to be processing and summarizing the data that we do have for the customer anyway. So we can feed that into the context window, I believe.
+
+21:27 - Jamil Shamy (TaxClever)
+  I see. So just correct me here if I'm wrong and maybe I'm using the incorrect terms, but technically what's going to happen is that we're going to feed those categories into the actual prompt to categorize it, I'm assuming, correct?
+
+21:41 - Greg Black (RevStar Consulting)
+  Yes. They will either be fed into the Lambda, the Orchestrator Lambda, if we have like global parameters, or we can create a tool to fetch parameters.  You know, if sometimes we have like a redshift. Database, and we can just create a tool to fetch certain rows, X amount of rows.  But yeah, we'll use a combination of system prompts, injection, and then tool calls as needed.
+
+22:18 - Jamil Shamy (TaxClever)
+  I see. And the tools basically to fetch the new categories if somebody actually added a new category themselves, correct?
+
+22:25 - Greg Black (RevStar Consulting)
+  Yeah. Okay.
+
+22:26 - Jamil Shamy (TaxClever)
+  So in this situation, definitely let's cover that in the internal tools because that will hook into our system because our system already have those.  So it will be, okay, let's definitely dive into it whenever we teach that. Now, do you anticipate any async behavior that needs to happen?  So whenever, let's say, somebody is calling our API, you know, just orchestrator through the API entry layer, and they hit that.  So to categorize, so they're more or less, they're going. I categorize something. Give me the category of this or this client.  Is there any async behavior, do you think? Like, I'm going to put that request, come back, so whenever I categorize it, or do you anticipate that it's just, let's do it synchronously.  It's going to take a few seconds. Like, how do you anticipate that's going to play out?
+
+23:22 - Greg Black (RevStar Consulting)
+  It depends. Yeah, what do you think about latency? I don't think it should take too long. What do you think?
+
+23:28 - Jamil Shamy (TaxClever)
+  I mean, it depends. You know, the typical, I would say, the typical, it depends because, I mean, depends on the categories, depends on the model, right?  Yeah, then we would want async then.
+
+23:44 - Greg Black (RevStar Consulting)
+  So it would be tool call, and then when that tool call is finished, we would send an event back to the agent saying it's finished, and either call the tool.  To retrieve that new schema. But yeah, we would want the tools to be async so that the customer is not waiting, right?  Even we need also like a working queue, right?
+
+24:15 - Jamil Shamy (TaxClever)
+  Because let's say if I say like, hey, system, categorize this transaction with this description for this client. I'm not expecting if, just what I'm looking for your insight.  But theoretically, unless you tell me otherwise, that the agent, sorry, that the, let's say the, the system specifically, the model, is going to get back to me with the categorization.  Let's say if I'm going to go with the async perspective, then definitely I need some kind of a queue, maybe like SQS, because it's working, I'm putting a job there, and then I'm going to retrieve the, you know, like just the categorization of that specific job ID, right?  Yeah, but if, if you tell me like technically, let's say up to a hundred. The transaction, types, 200 types, 300 types of category for a specific request for the client.  It's going to take a few seconds. I can deal with it synchronously. Let's not even worry about SKS. But this is where I'm relying actually on your insight.  What do you think? And let's not worry about the internal tools calling. Let's say that that's like a few milliseconds just to get any data that is needed from our data.  It's like a few milliseconds.
+
+25:30 - Greg Black (RevStar Consulting)
+  Yeah, so we would probably leverage the agent just to call maybe like a step function, like some sort of – because we don't want – yeah, using SQS.  We obviously don't want the agent waiting. And I think the – there's a timeout of – there's a timeout on Bedrock agents, so we don't want to –  can mess with that. And what I've done in the past is created step functions that the agent can kick off.  And then at the end of that, another call is a payload is sent that the step function has completed to the agents.  And we can maybe use set up polling. But I guess the question to you would be how many of these categorizations do you expect maybe within a minute across how many users?
+
+26:35 - Jamil Shamy (TaxClever)
+  The categorization will happen asynchronously. So the user, let's actually go a bit like, let's actually shift left all the way to the user.  The user is not waiting for a categorization to happen. This is something that like list of transactions are uploaded.  And then the system is happily working behind the scenes. And then just the user refreshes. They will see that, you know, some of them will categorize the other source.  So user is So it's not something I'm directly right now looking for result, but I'm not looking for something to take like an hour to finish.  Yeah.
+
+27:10 - Greg Black (RevStar Consulting)
+  Is the user uploading? Okay, so we're not doing UI, so this would all happen on the back end. Correct.
+
+27:23 - Jamil Shamy (TaxClever)
+  So think about it that I will have, you know, user uploads transactions. I have my own worker queue. It's already actually, you know, just doing its own thing.  It's going to say, oh, I got new transactions. An event will be fired. For example, in DynamoDB, an event will be fired.  It's like, hey, there's this transaction that needs to be categorized. Okay, shoot a message to this API. That's the way it's going to happen, you see.  I can limit that. I can say, like, okay, let's actually not, let's say if somebody uploads 1,000 transactions, I'm not going to do 1,000 calls.  Let's batch them. Yeah. So that would be on my side, but I will need to look. For metrics from you to tell me, okay, let's say the system can handle this number of transactions per minute or per second.  If we need to go higher, that's what. So I will need to get those insights from you. It will help me organize things.  Okay.
+
+28:15 - Greg Black (RevStar Consulting)
+  Yeah, I'm going to have to do a little more exploring on the limitations and throttling API limits. But, so, can you just walk me through really high level one more time?  The API layer, where it plugs in, and what type of user interaction, and what the tool call, what you envision it doing.  Sure. So let's start from ground zero.
+
+28:48 - Jamil Shamy (TaxClever)
+  So I have, let's say I have a web UI, and the user actually will enter transaction. They will upload them in a certain way.  Let's say Excel sheet. And then it's going to be like bank transactions. They will end up in. The database.  Now, is the user actually looking for feedback right now? No. What I'm going to tell them is that, like, hey, I'm working on categorizing them.  They end up in our database, regardless of what it is. Now, an event will be emitted. This is on me, not on you.  An event that will be emitted, like, let's go maybe with simple. Let's say you have DynoDB, you know DynoDB streams.  A stream kicks in. It's like, hey, I have a new transaction that was added. I need to do something about it.  I need to go and then categorize it. So I'm going to do a call. So there will be, imagine, like, there's a Lambda that will initiate the call to this Lambda, this API.  It's going to say, for this customer with this ID, I have this transaction categorized. So there will be many, let's say, async API calls going directly to this orchestrator Lambda to categorize.  And then it's up to me, when do I want to call it, how to call it. They tell me to batch it, like don't call it this number of times, like limit it, I can deal with it, no problem.  But it would be a very like single request coming from a Lambda, categorize this specific transaction. And then I'm going to get the result, I'm going to put it in the database, the user refreshes, boom, it has been categorized, for example.  Does this answer your question at least from a high level? Yeah, it does.
+
+30:25 - Greg Black (RevStar Consulting)
+  Is, I'm just wondering, so it's definitely, we need bedrock inference, but in terms of the agentic aspects, this is more of like an agentic or just like an LLM API call.  In terms of the agent itself, are you going to be plugging in other tools to it? Like, do you have a, yes, this is, this is Asian core, right?  Is that. Imperative for your solution, I guess is my question. That's a good point.
+
+31:03 - Jamil Shamy (TaxClever)
+  I definitely want to plug in, like, for example, whenever I'm going to send this specific category, let's say categorize this, sorry, let's say transaction, for example.  Now, I didn't tell it what are the categories. I didn't tell it anything. So I'm assuming this flow, the agent core flow, it needs to hook up into whatever information it needs, the categories of this user, and any other information that you're actually looking for, because there is some correction that's going to happen.  So if a correction happens, if you tell me, like, I need, I need to, I need you, Jamil, let's say, to give me an API or some kind of a way to tell me what were the corrections that were done by the user, I can provide that to you.  So definitely, like, it's not a simple, like, just categorization, because this flow, you need to hook up into. Which is the internal tools, which we didn't come into yet to talk about, but it needs to reach out to my system to get the categories for this client, to get the corrections, and any other data that you tell me you need.  Okay.
+
+32:11 - Greg Black (RevStar Consulting)
+  So from us, you're mostly interested in the agent's infrastructure and the ability to call this a new tool, and then you're going to plug in all your other tools.  So you want it to be ready to go to handle basically any function, or like, that you want to supply it to.  And what do you mean by any function?
+
+32:38 - Jamil Shamy (TaxClever)
+  Well, you want to apply your own tools.
+
+32:41 - Greg Black (RevStar Consulting)
+  You want to connect your own tools, right?
+
+32:43 - Jamil Shamy (TaxClever)
+  Correct. And those tools are not like, those tools are what you tell me they need to. So if you tell me this flow, because to do that inference, you need the categories of this client, I'm not going to give you those in the API call, because the API call is going to tell me, it's going  I'm tell you, categorize this for this client. I'm assuming this whole flow is going to go, fetch the actual categories of the client, fetch any kind of correction that the client did.  So if you tell me, Jamil, I need an API that this flow needs to call to get me this, this, this, I'll make it ready.  Okay.
+
+33:21 - Greg Black (RevStar Consulting)
+  Yeah, that sounds good. Just off the top of the head, are there any high level that you think that we're going to need?
+
+33:29 - Jamil Shamy (TaxClever)
+  I think just, I mean, like maybe just regular HTTP, if I can give you HTTP API, let's say just to go and then fetch, let's say, for a client, for example, or let's say corrections, I can provide those.  So if you tell me like, and by corrections, I mean, this is, I'm anticipating, I also need your input.  I'm assuming this flow, the actual agent, or this flow, and let's call it the LLM, should somehow know that it.  Did a categorization before, and it made a mistake. I'm assuming it needs to know about that, correct? Because the self-correction, it's an important flaw here.  Okay, yeah, that's a good distinction.
+
+34:15 - Greg Black (RevStar Consulting)
+  How will it know its mistake?
+
+34:19 - Jamil Shamy (TaxClever)
+  Because the user will, whenever the system categorizes it, imagine there's a table in the UI, and then the UI will tell it like, hey, the AI categorized it as X.  And then, do you want to correct it? And then the user will click, okay, this is a mistake. They corrected it to UI.  I can give you that event. I can give you those details, because I will, in any format that you would like.  So we'll need another table for corrections. When you say tables, you mean tables were in?
+
+34:51 - Greg Black (RevStar Consulting)
+  Probably DynamoDB, just like a running master list of corrections for... Oh, you mean from our side?
+
+34:58 - Jamil Shamy (TaxClever)
+  From our side, I can... Yeah, I... Like we use Dynamo or anything, but it's regardless where we store it, but I can give you access to that through an API.  I can tell you, like, this is open API description, give me the corrections, just you call it and it's going to happen.  Don't worry about who it's stored. I don't want you to worry about it. But if you dictate a schema, I'm going to respect it.
+
+35:19 - Greg Black (RevStar Consulting)
+  Right, but the ability to accept or fetch corrections, right? Exactly. Exactly. To accept and fetch or whichever format.
+
+35:28 - Jamil Shamy (TaxClever)
+  Like this is where I'm looking for your insight. Just what do you want from me to make the categorization work and to make the system aware of self-correction.  Or sorry, corrections, not self-correction. Okay.
+
+35:45 - Greg Black (RevStar Consulting)
+  Yeah, so I mean, this is good stuff. You're unlike a lot of our clients who just ask us to do everything.  So, we... I've been, sorry to interrupt, I've been on your side.
+
+35:59 - Jamil Shamy (TaxClever)
+  I've been... I've been on your side. know how, like, we know how it goes, right? We know how goes.  Yeah. Like, we're trying both, like, to reach an angle. So, and I know, like, I don't want you to dig into the, like, into the weeds.  Like, I mean, do you care about how we represent our data? I mean, I wouldn't even, like, want you to care about it, right?  I want you just to tell me, Jamil, you have an API. Give me an API that does that. I will do it.  Okay.
+
+36:23 - Greg Black (RevStar Consulting)
+  Great. So, yeah, more of these, I'm going to create the implementation plan. After this call, I'll take the notes and draft one up.  And then we'll make sure to iron out all of those details on the requirements call. And, like, yeah, identify exactly what we're responsible for and not responsible for so we don't waste any time.  So, this has been beneficial. Yeah.
+
+36:54 - Jamil Shamy (TaxClever)
+  And I'll add a few things as well, Jack. What I'm really looking for here. Like we have a very good team, like that does everything else, right, the API, like jail authentication, don't even worry about that.  What I'm looking is, I want this one, this project, to be a, let's call it, for lack of a different name, a bedrock.  The actual, to build on, we're going to take it, to build on top of it. And hopefully, because I know like from our account manager at AWS, are even actually, there's unlimited actually engagements, like this.  So I would like, like, hopefully this goes well. Like, I have, I have the approval, from AWS, that they will cover it, to go actually for more.  So, don't worry about the little details, just tell me I need this, this, this, and focus on, on this, like the orchestrator.  And everything on the bedrock, just, he can make it as, let's call it, as a very good example to start with.  It would be, that's, that's exactly what. I'm looking for. And this is something to tie back to what David mentioned, like from working.  I would definitely like whoever is on the project, like to have a, I would say, stand up with them, whichever they're comfortable with, let's say, every day, every couple of days, because I want to be involved.  Like, I don't want them to work in a silo, finish something, throw it over the fence, work it. I want to be, like, involved.  Maybe it's not typical. I'm not sure if you're okay with that engagement. You've seen me, I'm flexible. So, just let me know if that works for you.
+
+38:34 - Greg Black (RevStar Consulting)
+  Sounds good. Okay.
+
+38:37 - Jamil Shamy (TaxClever)
+  So, just here, so you're going to go and send this, you're going to dig a bit more, and then you're going to supply more, like, requirements, and then you're going to send it, or you're going to meet, do you prefer a meeting, or you're going to send it?
+
+38:53 - Greg Black (RevStar Consulting)
+  Yeah, David, do you need to submit this ASAP? Yeah, I think what the...
+
+38:59 - David Mumford
+  the... The best approach, I'll kind of skip ahead here for a sec. So basically how these projects are structured or these engagements are structured, we'll do this week zero block here is basically a kickoff call so our two teams getting introduced and then we schedule a technical deep dive.  So I think what makes sense is to, Greg, you put the implementation plan together and then we plan to do that technical deep dive between our two teams when the project starts and just get kind of full alignment on what we're going to build before we start.  I think that's probably the best way to do that and that's kind of how we structure these anyways. I see.
+
+39:45 - Jamil Shamy (TaxClever)
+  So do you think, David, just let's get started and in this first week we're going to go into the weeds basically just into the details?  Yeah, exactly.
+
+39:54 - David Mumford
+  Because we want our delivery team to be there when we have that in the weeds. Discussion regardless. it makes sense to kind of just do all that at one time.  Okay, perfect.
+
+40:05 - Jamil Shamy (TaxClever)
+  The only thing just to be aware of is maybe that's a question for Greg. From what I've mentioned and what I'm looking for, do you think that would be a very big surprise like whenever we discuss this?  Okay.
+
+40:18 - Greg Black (RevStar Consulting)
+  No, but the more, if I can draft something up and then maybe even get it, like I'll share it with my team and they're aware and then you can redline it.  Just the more context we have and opportunities to redline the plan, the better. Okay. Okay, perfect.
+
+40:37 - Jamil Shamy (TaxClever)
+  I'm here. At any point, send me an email. you want to jump on the call for like 10, 15 minutes, I'm more than happy just to jump on the call.  So I'm always available. Like you have my email also. Like I'm always available as well. Just like for you, David.  Awesome.
+
+40:53 - David Mumford
+  Excellent. So yeah, just to kind of explain, to kind of talk through and explain the delivery process. So, broken out roughly into these phases.  So, we're kind of covering the following over the course of the five weeks. We'll do, like I said, that initial kickoff.  team introductions, we'll set roles, meeting cadence, all that kind of good stuff, get access to your accounts. We'll do that technical alignment call before we actually start the development process.  And then week one, we're doing all the initial kind of environment provisioning, service setup. Weeks two and three, that's kind of the meat of the build.  So, getting everything wired up, working, getting the model kind of set up and running, all that kind of good stuff.  And then week four, we're doing basically a demo. So, the feedback loop of what's being built, make any final adjustments and tweaks with you.  And then we have a whole week dedicated just to kind of closure. So, documentation, training, handoff of the POC.  we're We're we're We're to to everything. Thank you. Now, that said, we are going to set up weekly sync calls with you, and then ideally, we'll set up something like a Slack channel so we can just chat throughout the course of the day and week, send updates, ask questions, all that kind of stuff.  And then, like I said, we're doing this kind of final documentation at the end, but working alongside you throughout the course of the engagement so you're understanding what's getting done as we go.
+
+42:30 - Jamil Shamy (TaxClever)
+  Okay, okay, this sounds good. Maybe one thing that will really benefit me is that the requirement of, like, a bit maybe, like, going beyond the, let's say, just the upper layer, like, of the things that you're expecting me to have, as soon as I get them, I will make them available.  So it's very, like, just as soon as, even before, let's say, week zero, like, at least if you have some idea, like, hey, we need an API to fetch the corrections, we need an API to fetch this.  I need X, Y, Z. As soon as you tell me, we'll make them ready so that we don't waste time, let's say, just, or you don't waste time waiting for us to do things.  Yeah. Yeah.
+
+43:11 - David Mumford
+  Is that something, Greg, you could drop into the implementation plan if you're putting something together anyways, just like expected requests for these guys?
+
+43:22 - Greg Black (RevStar Consulting)
+  Yeah. We can outline the, maybe I'll have a section for, I mean, I think that it goes along with our responsibilities and yours, but yeah, the implementation plan should cover that and give us a good start to just have that conversation.  Yeah. Okay.
+
+43:42 - David Mumford
+  There will be a gap between the initial kickoff call with our team and we'll go through kind of, you know, what we need access to and all that kind of stuff.  There'll be a gap between that and when we do that. Internal planning and alignment call with you. So there'll be a little bit of time to kind of preparation time in there as well.  Okay. Okay.
+
+44:08 - Jamil Shamy (TaxClever)
+  This sounds good. And also maybe a bit of technical details. So the way I'm thinking about it is that I'm going to give you access to one of our AWS.  I'm going to actually create an AWS account for you, our own organization. You will have access to it. I'm going to give you SSO access.  Yeah, sub-account. We'll get you to make a sub-account.
+
+44:28 - David Mumford
+  Yeah. Amazing. Okay, cool. And then I will give you access also.
+
+44:31 - Jamil Shamy (TaxClever)
+  I would give you access to a GitHub repo or whichever comfortable you have and Slack. From a timeline, maybe I'm a bit jumping ahead, David.  From a timeline, like just a rough estimate when we can start? When we can start? Yeah, good question.
+
+44:48 - David Mumford
+  It's going to be beginning of January at this point. The team's basically booked up and then people have vacations and stuff in a week over Christmas.  So even if we... Tried to start this next week. It would be a bit of a mess. So yeah, we're looking to schedule these kind of the first couple of weeks of January at this point.  Kickoff, right? Kickoff, yeah. Okay, that week's zero. Okay.
+
+45:13 - Jamil Shamy (TaxClever)
+  Yeah, sounds good. And I'm assuming from the application, you'll be submitting that before, David, right? The funding submission? Yeah.
+
+45:23 - David Mumford
+  Yeah, I've already got that going. So that'll be all taken care of by the time we start. Okay, that sounds like a plan.
+
+45:33 - Jamil Shamy (TaxClever)
+  Would I be able to meet the person that you're going to actually choose to work on the project?
+
+45:39 - David Mumford
+  We won't know that until we schedule the kickoff. So I won't know that yet, unfortunately.
+
+45:50 - Jamil Shamy (TaxClever)
+  Okay. And from a technical, let's call it oversight, will it be you, Greg, overseeing the actual project? Or will it be only that person?  Will there be a technical leadership? Because I know, David, when we chatted, I know there will be one person working like half the time, half the week on it.  But you mentioned that there will be like a, let's say, more senior person, like a tech league overseeing it from far away.  Would it be you, Greg, or somebody else? It could be me.
+
+46:20 - Greg Black (RevStar Consulting)
+  But our other tech leads are very good as well. So whoever it is, I'll be able to... I think the way it works is that...  Those who do the scoping calls are preferred tech leads on a project. So I will try and be the tech lead if I can.  You'll be stuck with me.
+
+46:41 - David Mumford
+  You'll stuck with me.
+
+46:42 - Greg Black (RevStar Consulting)
+  You're to be close friends.
+
+46:45 - Jamil Shamy (TaxClever)
+  Definitely, definitely. No, I'll tell you, like, from technical details, like, you know, we chatted, like, I'm very flexible. Just, I need to be very specific what we're doing.  And we're, like, always a good chat about those tech details. Great. Awesome.
+
+47:00 - David Mumford
+  Are you looking to get started as soon as possible, or do you have kind of a deadline in mind or a start date in mind?
+
+47:07 - Jamil Shamy (TaxClever)
+  I was like, as soon as we can. As soon as we can, definitely. I'll tell you maybe a bit of a high level.  Like, this is something maybe you already, maybe we talked about it whenever we were mentioning the use cases. So I'm already actually in the weeds with the document extraction, by the way.  And just, by the way, AWS has nothing, has, let's call it, has nothing to say on what Azure is doing there.  Like, I'm not sure, guys, if you're looking at what Azure is doing, specifically with that document intelligence. Not everything else, like Azure, I mean, I don't like many of what they do, services, but specifically that they are way ahead.  I know you're AWS shop, but check the document understanding what they have done. They announced that several months ago, but they are just creating something called Microsoft Foundry.  They're putting everything on. Underneath that Microsoft Foundry, they call it content understanding right now. It's not bad, I would say.
+
+48:07 - David Mumford
+  It's interesting to see how these Google, Azure, Microsoft, and AWS are starting to get into their specialties. Google seems to be going to create a video, the image generation, very high-quality models, and maybe Azure is kind of going after the classic Microsoft business stuff, you know, document processing, and it's interesting to kind of see how these guys are, everything's shaking out now.  Yep, a lot.
+
+48:36 - Jamil Shamy (TaxClever)
+  It's interesting. I would say definitely it's interesting. And to go back to your question, definitely, like, as soon as we can.  I mean, I know, like, you know, this is like the vacation time, sorry, the holiday time. People are taking vacations, so we can't control that, but as soon as we can get started, and as soon as you can provide me the details to make your life easier, I'll be...  And I'm going to be ready for that. Awesome.
+
+49:05 - David Mumford
+  Sounds good. So good segue here into kind of next steps. What we'll do is I'll email over a copy of this presentation today and then the SOW from our side, which it'll have a line item of $0 on it.  But signing that is kind of you're agreeing to the project with us. And once that's signed, our team will reach out and schedule that kickoff call.  So we'll work with you to pick the best time based on everyone's schedules. Sounds good.
+
+49:37 - Jamil Shamy (TaxClever)
+  I know actually that our lawyers, I know like not that many people like to talk to lawyers, but we're forced to.  Like there's some kind of NDA or confidentiality agreement that from our side, how does that, I'm assuming like you're used to actually just signing those or how does it play out from your side?
+
+49:58 - David Mumford
+  Yeah. So a couple of things. There'll be like a service agreement that's attached to our SOW, so that'll be, that'll cover some things.  And then on the NDA side, we do have an NDA. I'm happy to send that over to you. If yours is just a normal kind of general NDA, you can send that to me as well if you prefer to do it in the opposite direction, but we can get one signed either way.  Okay, cool.
+
+50:25 - Jamil Shamy (TaxClever)
+  I know that our lawyers, like they have a specific confidentiality agreement and NDA. I will just connect with them and I'll send you the copies just for you to look at and then we can take it from there, David.  Yeah, yeah. Just send them to me to review.
+
+50:40 - David Mumford
+  Perfect.
+
+50:41 - Jamil Shamy (TaxClever)
+  And from an action item from my side right now, is there anything that you need from me right now?  Yeah.
+
+50:48 - David Mumford
+  So just review of the SOW, the MSA, and then signature when everything looks good. Okay, perfect.
+
+50:57 - Jamil Shamy (TaxClever)
+  And I'll be waiting from you, your side, Greg. Okay. Just the, let's say, the initial list. Okay. Cool. Am I just, like, sometime this week, next week around that or when you're anticipating to send it?
+
+51:12 - Greg Black (RevStar Consulting)
+  Yeah, I'll try to get it to you tomorrow, by tomorrow afternoon. That would be amazing.
+
+51:22 - Jamil Shamy (TaxClever)
+  Awesome. Any final thoughts, questions?
+
+51:24 - David Mumford
+  If not, we can wrap up for now and we'll get everything sent over. All good. All good from my side.
+
+51:31 - Jamil Shamy (TaxClever)
+  Anything? Maybe, Fayez? Did I miss anything? All good. Thank you, David.
+
+51:39 - Fayez Nazzal
+  Thank you, Greg. Thank you, Jamil. Perfect. We'll all get from our side.
+
+51:45 - Jamil Shamy (TaxClever)
+  Awesome. Well, thank you for your time and, yeah, have a good weekend.
+
+51:49 - David Mumford
+  You too.
+
+51:49 - Jamil Shamy (TaxClever)
+  You too. You're back to BC? Back to BC. Yeah, back to it. Amazing. Cool. Welcome back. Thank you. All right.  Bye, guys.
